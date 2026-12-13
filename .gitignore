@@ -1,18 +1,8 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
 .venv/
-venv/
-env/
-
-# IDE
+__pycache__/
+*.pyc
 .vscode/
-.idea/
-
-# Streamlit
-.streamlit/secrets.toml
-
-# 数据与输出
-*.log
-.DS_Store
+.env
+*.xlsx
+*.xls
+exports/
