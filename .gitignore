@@ -1,8 +1,18 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE
 .vscode/
-.env
-*.xlsx
-*.xls
-exports/
+.idea/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# 数据与输出
+*.log
+.DS_Store
