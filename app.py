@@ -1149,6 +1149,76 @@ def chart_ppv(df):
 # ============================================================
 # 7. 通用工具
 # ============================================================
+# ---------- 字段中文映射（全局唯一维护点） ----------
+COLUMN_LABELS = {
+    "po_no": "PO单号", "order_date": "下单日期",
+    "supplier_id": "供应商ID", "supplier_name": "供应商", "supplier_code": "供应商编码",
+    "category_id": "品类ID", "category_name": "品类",
+    "material_id": "物料ID", "material_name": "物料名称", "material_code": "物料编码",
+    "quantity": "数量", "unit_price": "单价(元)", "line_amount": "行金额(元)",
+    "requester_dept": "需求部门", "po_status": "订单状态", "status": "状态",
+    "total_amount": "订单金额(元)", "is_electronic": "是否电子订单", "created_by": "创建人",
+    "po_id": "订单头ID", "line_no": "行号", "uom": "计量单位", "std_price": "标准价(元)",
+    "is_active": "是否启用",
+    "baseline_price": "基准价(元)", "baseline": "基准价", "actual": "实际采购额",
+    "market_price": "市场价(元)", "tax_rate": "税率",
+    "hard_saving": "硬节约(元)", "cost_avoidance": "成本规避(元)",
+    "ppv": "PPV采购价格差异", "saving": "节约额", "spend": "金额(元)",
+    "saving_rate": "节约率",
+    "period": "考核期间", "otd_rate": "准时交付率", "otd_score": "准时交付分",
+    "quality_score": "质量分", "cost_score": "成本分", "service_score": "服务分",
+    "esg_score": "ESG分", "total_score": "综合得分", "grade": "等级",
+    "po_count": "PO数量", "quality": "质量分", "otd": "准时交付率",
+    "parent_id": "上级品类ID", "kraljic_quadrant": "Kraljic象限",
+    "annual_spend": "年度支出(元)", "spend_ratio": "支出占比",
+    "supplier_count": "供应商数量", "category": "品类", "risk_level": "风险等级",
+    "contract_id": "合同ID", "contract_no": "合同编号", "contract_name": "合同名称",
+    "contract_amount": "合同金额(元)", "contract_status": "合同状态",
+    "start_date": "开始日期", "end_date": "结束日期",
+    "contract_end_date": "到期日期", "days_to_expiry": "距到期天数", "days_left": "距到期天数",
+    "payment_days": "账期天数", "total_value": "合同总金额(元)", "currency": "币种",
+    "risk": "风险", "valid_from": "生效日期", "valid_to": "失效日期",
+    "tier_from": "阶梯起始数量", "tier_to": "阶梯截止数量", "price_list_id": "价格清单ID",
+    "gr_id": "收货单ID", "gr_no": "收货单号", "po_line_id": "订单行ID",
+    "received_qty": "实收数量", "receipt_date": "收货时间", "warehouse": "入库仓库",
+    "diff_flag": "差异标记", "inspection_id": "检验ID", "sample_qty": "送检数量",
+    "rejected_qty": "不良数量", "result": "判定", "defect_type": "不良类型",
+    "inspection_date": "检验时间", "invoice_id": "发票ID", "invoice_no": "发票号",
+    "invoice_amount": "发票金额(元)", "tax_amount": "税额", "invoice_date": "开票日期",
+    "payment_due_date": "到期付款日", "match_status": "匹配状态",
+    "touchless_flag": "是否免触碰", "exception_reason": "异常原因",
+    "payment_id": "付款ID", "payment_no": "付款单号", "payment_date": "付款日期",
+    "paid_amount": "实付金额", "discount_taken": "已享折扣",
+    "discount_available": "可用折扣", "payment_method": "付款方式",
+    "event_id": "寻源项目ID", "event_no": "寻源项目编号", "event_name": "项目名称",
+    "award_date": "定标日期", "target_saving": "目标节约额",
+    "realized_saving": "已实现节约额", "identified_saving": "已识别节约额",
+    "sourcing_type": "寻源方式", "scorecard_id": "记分卡ID",
+    "tax_id": "纳税人识别号", "bank_account": "银行账号", "country_code": "国家代码",
+    "financial_score": "财务健康分", "esg_status": "ESG认证",
+    "legal_name": "供应商法定名称", "supplier_status": "供应商状态",
+    "qc_result": "质检结果", "lead_time": "交付周期(天)",
+    "created_at": "创建时间", "is_on_time": "是否准时", "is_full_qty": "是否足量",
+    "is_otif": "是否准时足量", "month": "月份", "year": "年份",
+}
+
+
+def zh(df):
+    """把 DataFrame 的英文列名映射为中文；未命中的保持原样。仅在渲染/导出前调用，
+    不影响 DataFrame 内部英文列名的计算逻辑。"""
+    if df is None:
+        return df
+    return df.rename(columns=lambda c: COLUMN_LABELS.get(str(c), str(c)))
+
+
+def style_map(df, func, **kwargs):
+    """兼容 Pandas 2.1+（Styler.map）与旧版（Styler.applymap）的元素级着色。"""
+    styler = df.style
+    if hasattr(styler, "map"):
+        return styler.map(func, **kwargs)
+    return styler.applymap(func, **kwargs)
+
+
 def apply_filters(df):
     """侧边栏全局筛选"""
     if df.empty:
@@ -1194,6 +1264,7 @@ def render_fig(fig):
 
 
 def export_table(df, filename="export"):
+    df = zh(df)  # 导出表头同步中文化
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as w:
         df.to_excel(w, index=False, sheet_name="data")
@@ -1254,7 +1325,7 @@ def page_overview(df):
     show = df[["po_no", "order_date", "supplier_name", "category_name",
                "material_name", "quantity", "unit_price", "line_amount",
                "requester_dept"]].drop_duplicates()
-    st.dataframe(show, use_container_width=True, height=320)
+    st.dataframe(zh(show), use_container_width=True, height=320)
     export_table(show, "总览明细")
 
 
@@ -1300,7 +1371,7 @@ def page_cost(df):
     detail = df[["po_no", "material_name", "supplier_name", "quantity",
                  "baseline_price", "unit_price", "hard_saving", "cost_avoidance"]] \
         .dropna(subset=["hard_saving"]).drop_duplicates()
-    st.dataframe(detail, use_container_width=True, height=300)
+    st.dataframe(zh(detail), use_container_width=True, height=300)
     export_table(detail, "成本明细")
 
 
@@ -1379,9 +1450,9 @@ def page_supplier(df):
         empty_state("暂无记分卡数据")
     else:
         latest = sc[sc["period"] == sc["period"].max()]
-        st.dataframe(latest[["supplier_name", "period", "otd_score", "quality_score",
-                             "cost_score", "service_score", "esg_score",
-                             "total_score", "grade"]],
+        st.dataframe(zh(latest[["supplier_name", "period", "otd_score", "quality_score",
+                               "cost_score", "service_score", "esg_score",
+                               "total_score", "grade"]]),
                      use_container_width=True, height=320)
         export_table(latest, "供应商记分卡")
 
@@ -1423,7 +1494,8 @@ def page_risk(df):
                         "60天内": "color:#ff7f0e",
                         "90天内": "color:#b8860b",
                         "正常": "color:#2ca02c"}.get(v, "")
-            st.dataframe(c.style.applymap(color_risk, subset=["risk"]),
+            c_disp = zh(c)
+            st.dataframe(style_map(c_disp, color_risk, subset=["风险"]),
                          use_container_width=True, height=300)
             export_table(c, "合同到期清单")
 
@@ -1438,7 +1510,7 @@ def page_risk(df):
     if ss.empty:
         st.success("✅ 无单一来源物料")
     else:
-        st.dataframe(ss, use_container_width=True, height=280)
+        st.dataframe(zh(ss), use_container_width=True, height=280)
         export_table(ss, "单一来源物料")
 
 
@@ -1894,7 +1966,7 @@ def page_data():
     st.subheader("🔍 数据浏览")
     view_tbl = st.selectbox("选择要查看的表", list(TABLE_OPTIONS.keys()), key="view_tbl")
     df_view = query_df(f"SELECT * FROM {view_tbl} LIMIT 500")
-    st.dataframe(df_view, use_container_width=True, height=300)
+    st.dataframe(zh(df_view), use_container_width=True, height=300)
     st.caption(f"仅显示前 500 行，共 {table_count(view_tbl):,} 行")
 
 
